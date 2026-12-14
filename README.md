@@ -1,6 +1,17 @@
 # home-assistant-crestron-component
 Integration for Home Assistant for the Crestron XSIG symbol
 
+> **Maintained fork** of [npope/home-assistant-crestron-component](https://github.com/npope/home-assistant-crestron-component),
+> which has been unchanged since v0.2.4 (March 2024). This fork keeps it loading on current Home Assistant
+> (tested on 2026.12): the removed `SUPPORT_*` / `HVAC_MODE_*` / `DEVICE_CLASS_*` constants are replaced with
+> the current enums, and the XSIG connection no longer crashes when a `to_joins` template renders nothing.
+> Install it in HACS as a custom repository (type *Integration*): `https://github.com/kfiducia/home-assistant-crestron-component`.
+>
+> Behaviour changes in 0.2.5 (fork; upstream's last release was v0.2.4 with manifest 0.2.3):
+> - Light brightness now scales 0-65535 <-> 0-255 exactly (x257); levels may shift by under 1% versus before.
+> - Thermostats gain on/off (`climate.turn_on` / `turn_off`); turning on selects Auto (heat/cool).
+> - Shade *Stop* now pulses the stop join for 200 ms (it previously errored and could leave the join high).
+
 Currently supported devices:
   - Lights
   - Thermostats

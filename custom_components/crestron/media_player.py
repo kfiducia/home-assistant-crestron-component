@@ -6,11 +6,7 @@ import logging
 import homeassistant.helpers.config_validation as cv
 from homeassistant.components.media_player import (
     MediaPlayerEntity,
-    SUPPORT_SELECT_SOURCE,
-    SUPPORT_TURN_OFF,
-    SUPPORT_TURN_ON,
-    SUPPORT_VOLUME_MUTE,
-    SUPPORT_VOLUME_SET,
+    MediaPlayerEntityFeature,
 )
 from homeassistant.const import STATE_ON, STATE_OFF, CONF_NAME
 from .const import (
@@ -53,10 +49,10 @@ class CrestronRoom(MediaPlayerEntity):
         self._name = config.get(CONF_NAME)
         self._device_class = "speaker"
         self._supported_features = (
-            SUPPORT_SELECT_SOURCE
-            | SUPPORT_VOLUME_MUTE
-            | SUPPORT_VOLUME_SET
-            | SUPPORT_TURN_OFF
+            MediaPlayerEntityFeature.SELECT_SOURCE
+            | MediaPlayerEntityFeature.VOLUME_MUTE
+            | MediaPlayerEntityFeature.VOLUME_SET
+            | MediaPlayerEntityFeature.TURN_OFF
         )
         self._mute_join = config.get(CONF_MUTE_JOIN)
         self._volume_join = config.get(CONF_VOLUME_JOIN)
@@ -102,7 +98,7 @@ class CrestronRoom(MediaPlayerEntity):
         if source_num == 0:
             return None
         else:
-            return self._sources[source_num]
+            return self._sources.get(source_num)
 
     @property
     def state(self):

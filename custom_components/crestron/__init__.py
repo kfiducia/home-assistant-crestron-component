@@ -165,7 +165,7 @@ class CrestronHub:
         for track_template_result in updates:
             update_result = track_template_result.result
             update_template = track_template_result.template
-            if update_result != "None":
+            if update_result not in (None, "None") and not isinstance(update_result, Exception):
                 for join, template in self.to_hub.items():
                     if template == update_template:
                         _LOGGER.debug(
@@ -185,10 +185,14 @@ class CrestronHub:
                                 self.hub.set_digital(int(join[1:]), value)
                         # Analog Join
                         if join[:1] == "a":
+                            try:
+                                value = int(float(update_result))
+                            except (TypeError, ValueError, OverflowError):
+                                continue
                             _LOGGER.debug(
-                                f"template_change_callback setting analog join {int(join[1:])} to {int(update_result)}"
+                                f"template_change_callback setting analog join {int(join[1:])} to {value}"
                             )
-                            self.hub.set_analog(int(join[1:]), int(update_result))
+                            self.hub.set_analog(int(join[1:]), value)
                         # Serial Join
                         if join[:1] == "s":
                             _LOGGER.debug(
@@ -214,14 +218,18 @@ class CrestronHub:
                     self.hub.set_digital(int(join[1:]), value)
             # Analog Join
             if join[:1] == "a":
-                if result != "None":
+                try:
+                    value = int(float(result))
+                except (TypeError, ValueError, OverflowError):
+                    value = None
+                if value is not None:
                     _LOGGER.debug(
-                        f"sync_joins_to_hub setting analog join {int(join[1:])} to {int(result)}"
+                        f"sync_joins_to_hub setting analog join {int(join[1:])} to {value}"
                     )
-                    self.hub.set_analog(int(join[1:]), int(result))
+                    self.hub.set_analog(int(join[1:]), value)
             # Serial Join
             if join[:1] == "s":
-                if result != "None":
+                if result not in (None, "None"):
                     _LOGGER.debug(
                         f"sync_joins_to_hub setting serial join {int(join[1:])} to {str(result)}"
                     )
