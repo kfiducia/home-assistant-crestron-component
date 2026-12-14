@@ -1,6 +1,12 @@
 # home-assistant-crestron-component
 Integration for Home Assistant for the Crestron XSIG symbol
 
+> **Maintained fork** of [npope/home-assistant-crestron-component](https://github.com/npope/home-assistant-crestron-component),
+> which has been unchanged since v0.2.4 (March 2024). This fork keeps it loading on current Home Assistant
+> (tested on 2026.12): the removed `SUPPORT_*` / `HVAC_MODE_*` / `DEVICE_CLASS_*` constants are replaced with
+> the current enums, and the XSIG connection no longer crashes when a `to_joins` template renders nothing.
+> Install it in HACS as a custom repository (type *Integration*): `https://github.com/kfiducia/home-assistant-crestron-component`.
+
 Currently supported devices:
   - Lights
   - Thermostats

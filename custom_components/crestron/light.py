@@ -3,7 +3,7 @@ import voluptuous as vol
 import logging
 
 import homeassistant.helpers.config_validation as cv
-from homeassistant.components.light import LightEntity, SUPPORT_BRIGHTNESS
+from homeassistant.components.light import ColorMode, LightEntity
 from homeassistant.const import CONF_NAME, CONF_TYPE
 from .const import HUB, DOMAIN, CONF_BRIGHTNESS_JOIN
 
@@ -29,8 +29,9 @@ class CrestronLight(LightEntity):
         self._hub = hub
         self._name = config.get(CONF_NAME)
         self._brightness_join = config.get(CONF_BRIGHTNESS_JOIN)
-        if config.get(CONF_TYPE) == "brightness":
-            self._supported_features = SUPPORT_BRIGHTNESS
+        self._dimmable = config.get(CONF_TYPE) == "brightness"
+        self._attr_supported_color_modes = {ColorMode.BRIGHTNESS}
+        self._attr_color_mode = ColorMode.BRIGHTNESS
 
     async def async_added_to_hass(self):
         self._hub.register_callback(self.process_callback)
@@ -50,29 +51,25 @@ class CrestronLight(LightEntity):
         return self._name
 
     @property
-    def supported_features(self):
-        return self._supported_features
-
-    @property
     def should_poll(self):
         return False
 
     @property
     def brightness(self):
-        if self._supported_features == SUPPORT_BRIGHTNESS:
-            return int(self._hub.get_analog(self._brightness_join) / 255)
+        if self._dimmable:
+            return int(self._hub.get_analog(self._brightness_join) / 257)
 
     @property
     def is_on(self):
-        if self._supported_features == SUPPORT_BRIGHTNESS:
-            if int(self._hub.get_analog(self._brightness_join) / 255) > 0:
+        if self._dimmable:
+            if int(self._hub.get_analog(self._brightness_join) / 257) > 0:
                 return True
             else:
                 return False
 
     async def async_turn_on(self, **kwargs):
         if "brightness" in kwargs:
-            self._hub.set_analog(self._brightness_join, int(kwargs["brightness"] * 255))
+            self._hub.set_analog(self._brightness_join, int(kwargs["brightness"] * 257))
         else:
             self._hub.set_analog(self._brightness_join, 65535)
 

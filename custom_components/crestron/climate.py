@@ -4,18 +4,11 @@ import voluptuous as vol
 import logging
 
 import homeassistant.helpers.config_validation as cv
-from homeassistant.components.climate import ClimateEntity
-from homeassistant.components.climate.const import (
-    SUPPORT_FAN_MODE,
-    SUPPORT_TARGET_TEMPERATURE_RANGE,
-    HVAC_MODE_OFF,
-    HVAC_MODE_HEAT,
-    HVAC_MODE_COOL,
-    HVAC_MODE_HEAT_COOL,
-    CURRENT_HVAC_OFF,
-    CURRENT_HVAC_HEAT,
-    CURRENT_HVAC_COOL,
-    CURRENT_HVAC_IDLE,
+from homeassistant.components.climate import (
+    ClimateEntity,
+    ClimateEntityFeature,
+    HVACAction,
+    HVACMode,
     FAN_ON,
     FAN_AUTO,
 )
@@ -74,13 +67,18 @@ class CrestronThermostat(ClimateEntity):
     def __init__(self, hub, config, unit):
         self._hub = hub
         self._hvac_modes = [
-            HVAC_MODE_HEAT_COOL,
-            HVAC_MODE_HEAT,
-            HVAC_MODE_COOL,
-            HVAC_MODE_OFF,
+            HVACMode.HEAT_COOL,
+            HVACMode.HEAT,
+            HVACMode.COOL,
+            HVACMode.OFF,
         ]
         self._fan_modes = [FAN_ON, FAN_AUTO]
-        self._supported_features = SUPPORT_FAN_MODE | SUPPORT_TARGET_TEMPERATURE_RANGE
+        self._supported_features = (
+            ClimateEntityFeature.FAN_MODE
+            | ClimateEntityFeature.TARGET_TEMPERATURE_RANGE
+            | ClimateEntityFeature.TURN_OFF
+            | ClimateEntityFeature.TURN_ON
+        )
         self._should_poll = False
         self._temperature_unit = unit
 
@@ -134,31 +132,31 @@ class CrestronThermostat(ClimateEntity):
         return self._should_poll
 
     @property
-    def temperature_unit(self):
+    def native_temperature_unit(self):
         return self._temperature_unit
 
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         return self._hub.get_analog(self._reg_temp_join) / 10
 
     @property
-    def target_temperature_high(self):
+    def native_target_temperature_high(self):
         return self._hub.get_analog(self._cool_sp_join) / 10
 
     @property
-    def target_temperature_low(self):
+    def native_target_temperature_low(self):
         return self._hub.get_analog(self._heat_sp_join) / 10
 
     @property
     def hvac_mode(self):
         if self._hub.get_digital(self._mode_auto_join):
-            return HVAC_MODE_HEAT_COOL
+            return HVACMode.HEAT_COOL
         if self._hub.get_digital(self._mode_heat_join):
-            return HVAC_MODE_HEAT
+            return HVACMode.HEAT
         if self._hub.get_digital(self._mode_cool_join):
-            return HVAC_MODE_COOL
+            return HVACMode.COOL
         if self._hub.get_digital(self._mode_off_join):
-            return HVAC_MODE_OFF
+            return HVACMode.OFF
 
     @property
     def fan_mode(self):
@@ -170,29 +168,29 @@ class CrestronThermostat(ClimateEntity):
     @property
     def hvac_action(self):
         if self._hub.get_digital(self._h1_join) or self._hub.get_digital(self._h2_join):
-            return CURRENT_HVAC_HEAT
+            return HVACAction.HEATING
         elif self._hub.get_digital(self._c1_join) or self._hub.get_digital(self._c2_join):
-            return CURRENT_HVAC_COOL
+            return HVACAction.COOLING
         else:
-            return CURRENT_HVAC_IDLE
+            return HVACAction.IDLE
 
     async def async_set_hvac_mode(self, hvac_mode):
-        if hvac_mode == HVAC_MODE_HEAT_COOL:
+        if hvac_mode == HVACMode.HEAT_COOL:
             self._hub.set_digital(self._mode_cool_join, False)
             self._hub.set_digital(self._mode_off_join, False)
             self._hub.set_digital(self._mode_heat_join, False)
             self._hub.set_digital(self._mode_auto_join, True)
-        if hvac_mode == HVAC_MODE_HEAT:
+        if hvac_mode == HVACMode.HEAT:
             self._hub.set_digital(self._mode_auto_join, False)
             self._hub.set_digital(self._mode_cool_join, False)
             self._hub.set_digital(self._mode_off_join, False)
             self._hub.set_digital(self._mode_heat_join, True)
-        if hvac_mode == HVAC_MODE_COOL:
+        if hvac_mode == HVACMode.COOL:
             self._hub.set_digital(self._mode_auto_join, False)
             self._hub.set_digital(self._mode_off_join, False)
             self._hub.set_digital(self._mode_heat_join, False)
             self._hub.set_digital(self._mode_cool_join, True)
-        if hvac_mode == HVAC_MODE_OFF:
+        if hvac_mode == HVACMode.OFF:
             self._hub.set_digital(self._mode_auto_join, False)
             self._hub.set_digital(self._mode_cool_join, False)
             self._hub.set_digital(self._mode_heat_join, False)
