@@ -30,8 +30,9 @@ class CrestronLight(LightEntity):
         self._name = config.get(CONF_NAME)
         self._brightness_join = config.get(CONF_BRIGHTNESS_JOIN)
         self._dimmable = config.get(CONF_TYPE) == "brightness"
-        self._attr_supported_color_modes = {ColorMode.BRIGHTNESS}
-        self._attr_color_mode = ColorMode.BRIGHTNESS
+        mode = ColorMode.BRIGHTNESS if self._dimmable else ColorMode.ONOFF
+        self._attr_supported_color_modes = {mode}
+        self._attr_color_mode = mode
 
     async def async_added_to_hass(self):
         self._hub.register_callback(self.process_callback)

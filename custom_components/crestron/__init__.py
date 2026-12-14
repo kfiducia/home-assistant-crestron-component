@@ -165,7 +165,7 @@ class CrestronHub:
         for track_template_result in updates:
             update_result = track_template_result.result
             update_template = track_template_result.template
-            if update_result not in (None, "None"):
+            if update_result not in (None, "None") and not isinstance(update_result, Exception):
                 for join, template in self.to_hub.items():
                     if template == update_template:
                         _LOGGER.debug(
@@ -187,7 +187,7 @@ class CrestronHub:
                         if join[:1] == "a":
                             try:
                                 value = int(float(update_result))
-                            except (TypeError, ValueError):
+                            except (TypeError, ValueError, OverflowError):
                                 continue
                             _LOGGER.debug(
                                 f"template_change_callback setting analog join {int(join[1:])} to {value}"
@@ -220,7 +220,7 @@ class CrestronHub:
             if join[:1] == "a":
                 try:
                     value = int(float(result))
-                except (TypeError, ValueError):
+                except (TypeError, ValueError, OverflowError):
                     value = None
                 if value is not None:
                     _LOGGER.debug(
